@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Tarmoq Battle — O'yinchi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --surface: #111827;
+            --surface2: #1e293b;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #6366f1;
+            --cyan: #22d3ee;
+            --green: #4ade80;
+            --red: #f87171;
+            --orange: #fb923c;
+            --pink: #f472b6;
+            --gold: #fbbf24;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* ---- Screens ---- */
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            animation: fadeUp .4s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.05)
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0)
+            }
+
+            20% {
+                transform: translateX(-8px)
+            }
+
+            40% {
+                transform: translateX(8px)
+            }
+
+            60% {
+                transform: translateX(-5px)
+            }
+
+            80% {
+                transform: translateX(5px)
+            }
+        }
+
+        @keyframes confettiBurst {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-80px) scale(0.3)
+            }
+        }
+
+        @keyframes scoreFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0)
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-50px)
+            }
+        }
+
+        /* ---- Join Screen ---- */
+        .join-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: .5rem;
+        }
+
+        .join-title span {
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .join-subtitle {
+            color: var(--muted);
+            margin-bottom: 2rem;
+        }
+
+        .join-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            text-align: left;
+            font-size: .85rem;
+            color: var(--muted);
+            margin-bottom: .4rem;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid var(--surface2);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 1.1rem;
+            font-family: inherit;
+            transition: border-color .3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-input.code-input {
+            text-align: center;
+            font-size: 1.8rem;
+            letter-spacing: .5rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .avatar-picker {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .avatar-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            border: 2px solid var(--surface2);
+            background: var(--surface);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-btn.active {
+            border-color: var(--accent);
+            background: var(--accent)20;
+            transform: scale(1.1);
+        }
+
+        .avatar-btn:active {
+            transform: scale(.95);
+        }
+
+        .join-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), #818cf8);
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform .2s, box-shadow .2s;
+            margin-top: .5rem;
+        }
+
+        .join-btn:active {
+            transform: scale(.97);
+        }
+
+        .join-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .join-error {
+            color: var(--red);
+            font-size: .9rem;
+            margin-top: .5rem;
+            min-height: 1.2em;
+        }
+
+        /* ---- Waiting Screen ---- */
+        .wait-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        .wait-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: .5rem;
+        }
+
+        .wait-sub {
+            color: var(--muted);
+        }
+
+        .wait-players {
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            color: var(--cyan);
+            font-weight: 600;
+        }
+
+        .dots::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0% {
+                content: '.'
+            }
+
+            33% {
+                content: '..'
+            }
+
+            66% {
+                content: '...'
+            }
+        }
+
+        /* ---- Play Screen ---- */
+        .play-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--surface);
+            border-radius: 14px;
+            margin-bottom: 1rem;
+        }
+
+        .play-score {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .play-score span {
+            color: var(--gold);
+            font-size: 1.4rem;
+        }
+
+        .play-qnum {
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .play-streak {
+            color: var(--orange);
+            font-weight: 600;
+            font-size: .9rem;
+        }
+
+        .play-streak:empty {
+            display: none;
+        }
+
+        .play-timer {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 4px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 1rem auto;
+            transition: border-color .3s, color .3s;
+        }
+
+        .play-timer.danger {
+            border-color: var(--red);
+            color: var(--red);
+            animation: pulse .5s infinite;
+        }
+
+        .play-question {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 1.5rem;
+            font-size: 1.15rem;
+            line-height: 1.5;
+            font-weight: 500;
+            min-height: 80px;
+        }
+
+        .play-cat {
+            font-size: .8rem;
+            color: var(--cyan);
+            margin-bottom: .5rem;
+        }
+
+        .play-diff {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: .75rem;
+            font-weight: 600;
+            margin-bottom: .5rem;
+        }
+
+        .play-diff.easy {
+            background: #4ade8020;
+            color: var(--green);
+        }
+
+        .play-diff.medium {
+            background: #fb923c20;
+            color: var(--orange);
+        }
+
+        .play-diff.hard {
+            background: #f8717120;
+            color: var(--red);
+        }
+
+        .play-options {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .play-opt {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 14px;
+            border: 2px solid var(--surface2);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 1.05rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: all .15s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .play-opt:active {
+            transform: scale(.98);
+        }
+
+        .play-opt .opt-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: .85rem;
+            flex-shrink: 0;
+        }
+
+        .play-opt.correct {
+            border-color: var(--green);
+            background: var(--green)15;
+        }
+
+        .play-opt.correct .opt-letter {
+            background: var(--green);
+            color: #000;
+        }
+
+        .play-opt.wrong {
+            border-color: var(--red);
+            background: var(--red)15;
+            animation: shake .4s;
+        }
+
+        .play-opt.wrong .opt-letter {
+            background: var(--red);
+            color: #fff;
+        }
+
+        .play-opt.disabled {
+            pointer-events: none;
+            opacity: .6;
+        }
+
+        .play-opt.hidden-opt {
+            display: none;
+        }
+
+        /* True/False buttons */
+        .tf-mode {
+            flex-direction: row !important;
+            gap: 12px;
+        }
+
+        .tf-opt {
+            flex: 1;
+            text-align: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 24px 10px;
+        }
+
+        .tf-true {
+            border-color: var(--green)40;
+        }
+
+        .tf-false {
+            border-color: var(--red)40;
+        }
+
+        /* Cable Match */
+        .cm-opts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .cm-opt {
+            padding: 14px;
+            border-radius: 14px;
+            border: 2px solid var(--surface2);
+            background: var(--surface);
+            cursor: pointer;
+            text-align: center;
+            transition: all .15s;
+            font-family: inherit;
+            font-weight: 600;
+        }
+
+        .cm-opt:active {
+            transform: scale(.95);
+        }
+
+        .cm-opt.correct {
+            border-color: var(--green);
+            background: var(--green)15;
+        }
+
+        .cm-opt.wrong {
+            border-color: var(--red);
+            background: var(--red)15;
+            animation: shake .4s;
+        }
+
+        .cm-opt.disabled {
+            pointer-events: none;
+            opacity: .6;
+        }
+
+        .cm-opt-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        /* ---- Answer Feedback ---- */
+        .feedback-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, .7);
+            z-index: 100;
+            animation: fadeUp .2s ease;
+        }
+
+        .feedback-overlay.show {
+            display: flex;
+        }
+
+        .feedback-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            min-width: 280px;
+            max-width: 90vw;
+        }
+
+        .feedback-icon {
+            font-size: 4rem;
+            margin-bottom: .5rem;
+        }
+
+        .feedback-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: .3rem;
+        }
+
+        .feedback-desc {
+            color: var(--muted);
+        }
+
+        .feedback-points {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-top: .5rem;
+            background: linear-gradient(135deg, var(--gold), var(--orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feedback-streak {
+            color: var(--orange);
+            font-weight: 600;
+            margin-top: .3rem;
+        }
+
+        /* ---- Waiting for next Q ---- */
+        .wait-next {
+            color: var(--muted);
+            font-size: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* ---- Results Screen ---- */
+        .result-trophy {
+            font-size: 4rem;
+            margin-bottom: .5rem;
+        }
+
+        .result-rank {
+            font-size: 1.2rem;
+            color: var(--muted);
+            margin-bottom: .3rem;
+        }
+
+        .result-name {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: .3rem;
+        }
+
+        .result-score-big {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold), var(--orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        .result-stat {
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .result-stat span {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .result-stat small {
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        .leaderboard {
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        .lb-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: .5rem;
+            text-align: left;
+        }
+
+        .lb-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--surface);
+            border-radius: 12px;
+            margin-bottom: 6px;
+        }
+
+        .lb-item.me {
+            border: 2px solid var(--accent);
+        }
+
+        .lb-rank {
+            font-weight: 700;
+            font-size: 1.2rem;
+            width: 30px;
+        }
+
+        .lb-name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .lb-pts {
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        /* ---- Connection Status ---- */
+        .conn-status {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: .75rem;
+            font-weight: 600;
+            z-index: 200;
+        }
+
+        .conn-status.connected {
+            background: var(--green)20;
+            color: var(--green);
+        }
+
+        .conn-status.disconnected {
+            background: var(--red)20;
+            color: var(--red);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Connection Status -->
+    <div class="conn-status disconnected" id="connStatus">⚫ Ulanmoqda...</div>
+
+    <!-- Join Screen -->
+    <div class="screen active" id="joinScreen">
+        <div class="join-icon">🎮</div>
+        <h1 class="join-title"><span>Tarmoq Battle</span></h1>
+        <p class="join-subtitle">QR kod yoki kod orqali qo'shiling</p>
+
+        <div class="form-group">
+            <label class="form-label">📌 Xona kodi</label>
+            <input class="form-input code-input" id="codeInput" type="text" maxlength="5" placeholder="XXXXX"
+                autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">👤 Ismingiz</label>
+            <input class="form-input" id="nameInput" type="text" maxlength="20" placeholder="Ismingizni kiriting"
+                autocomplete="off">
+        </div>
+
+        <label class="form-label" style="text-align:center;margin-bottom:.5rem;">😎 Avatar tanlang</label>
+        <div class="avatar-picker" id="avatarPicker">
+            <button class="avatar-btn active" data-av="😎">😎</button>
+            <button class="avatar-btn" data-av="🧑‍💻">🧑‍💻</button>
+            <button class="avatar-btn" data-av="🦊">🦊</button>
+            <button class="avatar-btn" data-av="🐱">🐱</button>
+            <button class="avatar-btn" data-av="🚀">🚀</button>
+            <button class="avatar-btn" data-av="⚡">⚡</button>
+            <button class="avatar-btn" data-av="🔥">🔥</button>
+            <button class="avatar-btn" data-av="💎">💎</button>
+        </div>
+
+        <button class="join-btn" id="joinBtn">🚀 Qo'shilish</button>
+        <p class="join-error" id="joinError"></p>
+    </div>
+
+    <!-- Waiting Screen -->
+    <div class="screen" id="waitScreen">
+        <div class="wait-icon">⏳</div>
+        <h2 class="wait-title">Kutilmoqda<span class="dots"></span></h2>
+        <p class="wait-sub">Host o'yinni boshlashini kuting</p>
+        <p class="wait-players" id="waitPlayers">1 o'yinchi qo'shildi</p>
+    </div>
+
+    <!-- Play Screen -->
+    <div class="screen" id="playScreen">
+        <div class="play-header">
+            <div>
+                <div class="play-score">⭐ <span id="myScore">0</span></div>
+                <div class="play-streak" id="myStreak"></div>
+            </div>
+            <div class="play-qnum" id="playQNum">1 / 15</div>
+        </div>
+
+        <div class="play-timer" id="playTimer">20</div>
+
+        <div class="play-question" id="playQuestion">
+            <div class="play-cat" id="playCat"></div>
+            <div id="playDiffWrap"></div>
+            <p id="playQText">Savol yuklanmoqda...</p>
+        </div>
+
+        <div class="play-options" id="playOptions"></div>
+        <p class="wait-next" id="waitNext" style="display:none">Keyingi savol kutilmoqda...</p>
+    </div>
+
+    <!-- Feedback Overlay -->
+    <div class="feedback-overlay" id="feedbackOverlay">
+        <div class="feedback-card">
+            <div class="feedback-icon" id="fbIcon">✅</div>
+            <div class="feedback-title" id="fbTitle">To'g'ri!</div>
+            <div class="feedback-points" id="fbPoints">+15</div>
+            <div class="feedback-streak" id="fbStreak"></div>
+            <div class="feedback-desc" id="fbDesc"></div>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div class="screen" id="resultScreen">
+        <div class="result-trophy" id="resTrophy">🏆</div>
+        <div class="result-rank" id="resRank">1-o'rin</div>
+        <div class="result-name" id="resName">Ism</div>
+        <div class="result-score-big" id="resScore">0 ball</div>
+
+        <div class="result-stats" id="resStats"></div>
+        <div class="leaderboard" id="resLeaderboard"></div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+    <script>
+        // ---- State ----
+        let socket;
+        let selectedAvatar = '😎';
+        let myScore = 0;
+        let myStreak = 0;
+        let playerName = '';
+        let timerInterval = null;
+        let timeLeft = 0;
+        let currentMode = 'classic';
+        let answered = false;
+
+        // ---- DOM ----
+        const $joinScreen = document.getElementById('joinScreen');
+        const $waitScreen = document.getElementById('waitScreen');
+        const $playScreen = document.getElementById('playScreen');
+        const $resultScreen = document.getElementById('resultScreen');
+        const $feedbackOverlay = document.getElementById('feedbackOverlay');
+        const $connStatus = document.getElementById('connStatus');
+
+        // ---- URL params (auto-fill room code) ----
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('room')) {
+            document.getElementById('codeInput').value = params.get('room');
+        }
+
+        // ---- Avatar Picker ----
+        document.querySelectorAll('.avatar-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedAvatar = btn.dataset.av;
+            });
+        });
+
+        // ---- Switch screens ----
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // ---- Connect Socket ----
+        function connectSocket() {
+            socket = io();
+
+            socket.on('connect', () => {
+                $connStatus.className = 'conn-status connected';
+                $connStatus.textContent = '🟢 Ulangan';
+            });
+
+            socket.on('disconnect', () => {
+                $connStatus.className = 'conn-status disconnected';
+                $connStatus.textContent = '🔴 Uzildi';
+            });
+
+            // Game started
+            socket.on('game-started', (data) => {
+                currentMode = data.mode;
+                myScore = 0;
+                myStreak = 0;
+                answered = false;
+                document.getElementById('myScore').textContent = '0';
+                document.getElementById('myStreak').textContent = '';
+                showScreen('playScreen');
+                document.getElementById('waitNext').style.display = 'block';
+                document.getElementById('playOptions').innerHTML = '';
+                document.getElementById('playQText').textContent = "O'yin boshlanmoqda...";
+                vibrateShort();
+            });
+
+            // Question received
+            socket.on('question', (data) => {
+                answered = false;
+                document.getElementById('waitNext').style.display = 'none';
+                document.getElementById('playQNum').textContent = `${data.qIndex + 1} / ${data.total}`;
+                document.getElementById('playQText').textContent = data.text;
+
+                // Category & Difficulty
+                const catEl = document.getElementById('playCat');
+                const diffEl = document.getElementById('playDiffWrap');
+                if (data.cat) { catEl.textContent = data.cat; catEl.style.display = ''; }
+                else catEl.style.display = 'none';
+
+                if (data.diff) {
+                    const labels = { easy: 'Oson', medium: "O'rta", hard: 'Qiyin' };
+                    diffEl.innerHTML = `<span class="play-diff ${data.diff}">${labels[data.diff] || data.diff}</span>`;
+                } else diffEl.innerHTML = '';
+
+                const opts = document.getElementById('playOptions');
+
+                if (data.type === 'speed') {
+                    opts.className = 'play-options tf-mode';
+                    opts.innerHTML = `
+                        <button class="play-opt tf-opt tf-true" data-val="true">✅ To'g'ri</button>
+                        <button class="play-opt tf-opt tf-false" data-val="false">❌ Noto'g'ri</button>
+                    `;
+                    opts.querySelectorAll('.play-opt').forEach(o => {
+                        o.addEventListener('click', () => sendAnswer(o.dataset.val));
+                    });
+                } else if (data.type === 'match') {
+                    opts.className = 'cm-opts';
+                    opts.innerHTML = data.options.map(o =>
+                        `<button class="cm-opt" data-val="${o.name}"><span class="cm-opt-dot" style="background:${o.color}"></span>${o.name}</button>`
+                    ).join('');
+                    opts.querySelectorAll('.cm-opt').forEach(o => {
+                        o.addEventListener('click', () => sendAnswer(o.dataset.val));
+                    });
+                } else {
+                    opts.className = 'play-options';
+                    const letters = ['A', 'B', 'C', 'D'];
+                    opts.innerHTML = data.options.map((opt, i) =>
+                        `<button class="play-opt" data-val="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`
+                    ).join('');
+                    opts.querySelectorAll('.play-opt').forEach(o => {
+                        o.addEventListener('click', () => sendAnswer(o.dataset.val));
+                    });
+                }
+
+                // Start local timer
+                timeLeft = data.timePerQ || 20;
+                startLocalTimer();
+
+                // Re-animate
+                const qEl = document.getElementById('playQuestion');
+                qEl.style.animation = 'none'; void qEl.offsetHeight; qEl.style.animation = 'fadeUp .3s ease';
+            });
+
+            // My result
+            socket.on('your-result', (data) => {
+                clearInterval(timerInterval);
+                myScore = data.score;
+                myStreak = data.streak;
+                document.getElementById('myScore').textContent = myScore;
+                document.getElementById('myStreak').textContent = myStreak >= 2 ? `🔥 ${myStreak}x Streak` : '';
+
+                // Show feedback
+                const fbIcon = document.getElementById('fbIcon');
+                const fbTitle = document.getElementById('fbTitle');
+                const fbPoints = document.getElementById('fbPoints');
+                const fbStreak = document.getElementById('fbStreak');
+                const fbDesc = document.getElementById('fbDesc');
+
+                if (data.correct) {
+                    fbIcon.textContent = '✅';
+                    fbTitle.textContent = "To'g'ri!";
+                    fbTitle.style.color = 'var(--green)';
+                    fbPoints.textContent = `+${data.points}`;
+                    fbPoints.style.display = '';
+                    vibrateCorrect();
+                } else {
+                    fbIcon.textContent = '❌';
+                    fbTitle.textContent = "Noto'g'ri!";
+                    fbTitle.style.color = 'var(--red)';
+                    fbPoints.textContent = '';
+                    fbPoints.style.display = 'none';
+                    vibrateWrong();
+                }
+                fbStreak.textContent = data.streak >= 2 ? `🔥 ${data.streak}x Streak!` : '';
+                fbDesc.textContent = data.correctAnswer ? `Javob: ${data.correctAnswer}` : '';
+
+                $feedbackOverlay.classList.add('show');
+                setTimeout(() => {
+                    $feedbackOverlay.classList.remove('show');
+                    // Show waiting state
+                    document.getElementById('waitNext').style.display = 'block';
+                    document.getElementById('playOptions').innerHTML = '';
+                }, 2000);
+            });
+
+            // Leaderboard
+            socket.on('leaderboard', (data) => {
+                // Can show a mini LB during game if needed
+            });
+
+            // Game over
+            socket.on('game-over', (data) => {
+                clearInterval(timerInterval);
+                showScreen('resultScreen');
+                vibrateCorrect();
+
+                const results = data.results;
+                const myIdx = results.findIndex(r => r.name === playerName);
+                const me = myIdx >= 0 ? results[myIdx] : null;
+
+                const trophies = ['🥇', '🥈', '🥉'];
+                document.getElementById('resTrophy').textContent = trophies[myIdx] || '🏅';
+                document.getElementById('resRank').textContent = `${myIdx + 1}-o'rin`;
+                document.getElementById('resName').textContent = me ? me.name : playerName;
+                document.getElementById('resScore').textContent = `${me ? me.score : 0} ball`;
+
+                // Stats
+                document.getElementById('resStats').innerHTML = me ? `
+                    <div class="result-stat"><span>${me.correct}</span><small>To'g'ri</small></div>
+                    <div class="result-stat"><span>${me.wrong}</span><small>Noto'g'ri</small></div>
+                    <div class="result-stat"><span>🔥${me.maxStreak}</span><small>Max Streak</small></div>
+                    <div class="result-stat"><span>${me.correct + me.wrong > 0 ? Math.round(me.correct / (me.correct + me.wrong) * 100) : 0}%</span><small>Aniqlik</small></div>
+                ` : '';
+
+                // Leaderboard
+                const lb = document.getElementById('resLeaderboard');
+                const medals = ['🥇', '🥈', '🥉'];
+                lb.innerHTML = `<div class="lb-title">📊 Umumiy natijalar</div>` +
+                    results.map((r, i) => `
+                        <div class="lb-item ${r.name === playerName ? 'me' : ''}">
+                            <span class="lb-rank">${medals[i] || (i + 1)}</span>
+                            <span class="lb-name">${r.avatar || '👤'} ${r.name}</span>
+                            <span class="lb-pts">${r.score}</span>
+                        </div>
+                    `).join('');
+            });
+
+            // Room closed
+            socket.on('room-closed', () => {
+                alert("Host o'yinni tugatdi!");
+                showScreen('joinScreen');
+            });
+
+            // Player count updates (while waiting)
+            socket.on('player-joined', (data) => {
+                document.getElementById('waitPlayers').textContent = `${data.players.length} o'yinchi qo'shildi`;
+            });
+        }
+
+        // ---- Join button ----
+        document.getElementById('joinBtn').addEventListener('click', joinRoom);
+        document.getElementById('codeInput').addEventListener('keyup', (e) => { if (e.key === 'Enter') joinRoom(); });
+        document.getElementById('nameInput').addEventListener('keyup', (e) => { if (e.key === 'Enter') joinRoom(); });
+
+        function joinRoom() {
+            const code = document.getElementById('codeInput').value.trim();
+            const name = document.getElementById('nameInput').value.trim();
+            const errEl = document.getElementById('joinError');
+
+            if (!code || code.length < 4) { errEl.textContent = 'Xona kodini kiriting!'; return; }
+            if (!name) { errEl.textContent = 'Ismingizni kiriting!'; return; }
+            errEl.textContent = '';
+            playerName = name;
+
+            document.getElementById('joinBtn').disabled = true;
+            document.getElementById('joinBtn').textContent = '⏳ Ulanmoqda...';
+
+            socket.emit('join-room', { code, name, avatar: selectedAvatar }, (res) => {
+                document.getElementById('joinBtn').disabled = false;
+                document.getElementById('joinBtn').textContent = '🚀 Qo\'shilish';
+
+                if (res.error) {
+                    errEl.textContent = res.error;
+                    return;
+                }
+                document.getElementById('waitPlayers').textContent = `${res.playerCount} o'yinchi qo'shildi`;
+                showScreen('waitScreen');
+                vibrateShort();
+            });
+        }
+
+        // ---- Send answer ----
+        function sendAnswer(val) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timerInterval);
+
+            // Disable all options
+            document.querySelectorAll('.play-opt, .cm-opt').forEach(o => o.classList.add('disabled'));
+
+            socket.emit('player-answer', { answer: val, timeLeft });
+        }
+
+        // ---- Local timer ----
+        function startLocalTimer() {
+            clearInterval(timerInterval);
+            const timerEl = document.getElementById('playTimer');
+            timerEl.textContent = timeLeft;
+            timerEl.classList.remove('danger');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+                if (timeLeft <= 5) timerEl.classList.add('danger');
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (!answered) {
+                        answered = true;
+                        socket.emit('player-answer', { answer: null, timeLeft: 0 });
+                        document.querySelectorAll('.play-opt, .cm-opt').forEach(o => o.classList.add('disabled'));
+                    }
+                }
+            }, 1000);
+        }
+
+        // ---- Vibrations ----
+        function vibrateShort() { if (navigator.vibrate) navigator.vibrate(50); }
+        function vibrateCorrect() { if (navigator.vibrate) navigator.vibrate([50, 50, 50]); }
+        function vibrateWrong() { if (navigator.vibrate) navigator.vibrate(200); }
+
+        // ---- Init ----
+        connectSocket();
+    </script>
+</body>
+
+</html>
